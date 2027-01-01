@@ -20,13 +20,14 @@ return [
     // the Van Link app. Never share it.
     'licence_secret_key' => 'PUT-THE-SECRET-KEY-HERE',
 
-    // Plans. Prices in US dollars per year.
+    // Plans. 'price' is US dollars per year. People can also pay monthly:
+    // 'price_month' sets that price; leave it out to use a tenth of the yearly price.
     'trial_days' => 14,
     'trial_minutes_per_day' => 30,
     'plans' => [
         'trial'    => ['price' => 0,    'max_vans' => 1,  'max_computers' => 2],
-        'standard' => ['price' => 1100, 'max_vans' => 1,  'max_computers' => 2],
-        'pro'      => ['price' => 1900, 'max_vans' => 10, 'max_computers' => 12],
+        'standard' => ['price' => 1100, 'price_month' => 110, 'max_vans' => 1,  'max_computers' => 2],
+        'pro'      => ['price' => 1900, 'price_month' => 190, 'max_vans' => 10, 'max_computers' => 12],
         'owner'    => ['price' => 0,    'max_vans' => 99, 'max_computers' => 99],
     ],
 

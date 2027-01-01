@@ -104,6 +104,21 @@ function plan_info(string $plan): array {
     if (!$p) throw new RuntimeException('unknown plan');
     return $p;
 }
+// How long a purchase lasts. People can pay for one month or one year.
+const TERMS = ['year' => 365, 'month' => 30];
+function valid_term(string $t): string { return isset(TERMS[$t]) ? $t : 'year'; }
+function term_days(string $t): int { return TERMS[valid_term($t)]; }
+function term_name(string $t): string { return valid_term($t) === 'month' ? '1 month' : '1 year'; }
+function term_unit(string $t): string { return valid_term($t) === 'month' ? 'month' : 'year'; }
+// Price in US dollars. Monthly price comes from 'price_month' in config.php,
+// or a tenth of the yearly price when it is not set ($110 Standard, $190 Pro).
+function plan_price(string $plan, string $term = 'year'): int {
+    $p = plan_info($plan);
+    if (valid_term($term) === 'month') return (int)($p['price_month'] ?? round($p['price'] / 10));
+    return (int)$p['price'];
+}
+// A payment's length is saved at the start of its note, e.g. "1 month. Charged ...".
+function payment_term(array $p): string { return str_starts_with((string)$p['note'], '1 month') ? 'month' : 'year'; }
 function current_licence(int $uid): ?array {
     return one('SELECT * FROM licences WHERE user_id = ? ORDER BY expires_at DESC, id DESC LIMIT 1', [$uid]);
 }
@@ -117,8 +132,8 @@ function start_trial(int $uid): void {
         [$uid, 'trial', $now, $now + (int)$CFG['trial_days'] * DAY, 'active', $now]);
     q('UPDATE users SET trial_used = 1 WHERE id = ?', [$uid]);
 }
-// Grant (or renew) a paid plan for one year. Renewing the same plan adds a
-// year to the current end date; a different plan starts a fresh year now.
+// Grant (or renew) a paid plan for $days. Renewing the same plan adds the
+// days to the current end date; a different plan starts fresh from now.
 function grant_plan(int $uid, string $plan, string $why, int $days = 365): void {
     plan_info($plan);
     $now = time();
@@ -180,7 +195,7 @@ function api_in(): array {
 }
 
 // ---------- registration codes ----------
-// A paid year comes as a registration code; entering it (in the app or on the
+// A paid month or year comes as a registration code; entering it (in the app or on the
 // website) activates the licence on that account.
 function new_reg_code(string $plan, int $days, int $issuedTo = 0, int $paymentId = 0, string $note = ''): string {
     plan_info($plan);
@@ -215,10 +230,10 @@ function redeem_code(int $uid, string $raw): string {
     grant_plan($uid, $r['plan'], 'Registration code ' . $code, (int)$r['days']);
     return '';
 }
-function send_code_email(array $u, string $code, string $plan): void {
+function send_code_email(array $u, string $code, string $plan, string $term = 'year'): void {
     global $CFG;
     $host = parse_url($CFG['site_url'], PHP_URL_HOST) ?: 'localhost';
-    $msg = "Hello {$u['name']},\r\n\r\nThank you for buying Van Link " . plan_name($plan) . ".\r\n\r\n"
+    $msg = "Hello {$u['name']},\r\n\r\nThank you for buying Van Link " . plan_name($plan) . " (" . term_name($term) . ").\r\n\r\n"
         . "Your registration code is:\r\n\r\n    $code\r\n\r\n"
         . "To activate it, open Van Link, sign in with this email address and enter the code under \"Registration code\".\r\n"
         . "You can also activate it on your account page: " . site_url('account.php') . "\r\n\r\n"
@@ -230,9 +245,10 @@ function send_code_email(array $u, string $code, string $plan): void {
 function issue_code_for_payment(array $p): string {
     $have = one('SELECT code FROM reg_codes WHERE payment_id = ?', [$p['id']]);
     if ($have) return $have['code'];
-    $code = new_reg_code($p['plan'], 365, (int)$p['user_id'], (int)$p['id'], 'Payment ' . $p['reference']);
+    $term = payment_term($p);
+    $code = new_reg_code($p['plan'], term_days($term), (int)$p['user_id'], (int)$p['id'], 'Payment ' . $p['reference'] . ' (' . term_name($term) . ')');
     $u = one('SELECT * FROM users WHERE id = ?', [$p['user_id']]);
-    if ($u) send_code_email($u, $code, $p['plan']);
+    if ($u) send_code_email($u, $code, $p['plan'], $term);
     return $code;
 }
 
