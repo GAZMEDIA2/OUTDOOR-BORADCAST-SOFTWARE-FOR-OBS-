@@ -20,7 +20,7 @@ $start = $user ? 'account.php' : 'signup.php';
       </div>
       <ul class="ticks">
         <li>No card needed for the trial</li>
-        <li>No monthly fees</li>
+        <li>Pay monthly or yearly</li>
         <li>No networking skills needed</li>
       </ul>
     </div>
@@ -302,7 +302,7 @@ $start = $user ? 'account.php' : 'signup.php';
   <!-- ============ PRICING ============ -->
   <section id="pricing">
     <h2>Simple pricing</h2>
-    <p class="muted">Prices in US dollars, paid once a year. No monthly fees.</p>
+    <p class="muted">Prices in US dollars. Pay month by month, or pay for a year and save about two months.</p>
     <p class="cards-line">We accept all cards: <b>Visa</b>, <b>Mastercard</b>, <b>Verve</b> and <b>American Express</b>, from any country. Secure checkout by Paystack.</p>
     <div class="price">
       <div class="card">
@@ -314,15 +314,19 @@ $start = $user ? 'account.php' : 'signup.php';
       <div class="card best">
         <span class="pop">Most popular</span>
         <h3>Standard</h3>
-        <div class="amount"><?= money($P['standard']['price']) ?> <small>/ year</small></div>
+        <div class="amount"><?= money(plan_price('standard', 'month')) ?> <small>/ month</small></div>
+        <p class="muted or-year">or <?= money(plan_price('standard', 'year')) ?> / year</p>
         <ul><li>Unlimited broadcasting</li><li>One studio and one van</li><li>Two-way monitoring and auto reconnect</li><li>OBS panel and one-click setup</li></ul>
-        <a class="btn" href="buy.php?plan=standard">Buy Standard</a>
+        <a class="btn" href="buy.php?plan=standard&amp;term=month">Buy monthly</a>
+        <a class="btn ghost" href="buy.php?plan=standard&amp;term=year">Buy a year</a>
       </div>
       <div class="card">
         <h3>Pro</h3>
-        <div class="amount"><?= money($P['pro']['price']) ?> <small>/ year</small></div>
+        <div class="amount"><?= money(plan_price('pro', 'month')) ?> <small>/ month</small></div>
+        <p class="muted or-year">or <?= money(plan_price('pro', 'year')) ?> / year</p>
         <ul><li>Everything in Standard</li><li>Up to <?= (int)$P['pro']['max_vans'] ?> vans per studio</li><li>Extra camera feeds, with the Program always primary (rolling out)</li><li>Backup internet connection (rolling out)</li></ul>
-        <a class="btn" href="buy.php?plan=pro">Buy Pro</a>
+        <a class="btn" href="buy.php?plan=pro&amp;term=month">Buy monthly</a>
+        <a class="btn ghost" href="buy.php?plan=pro&amp;term=year">Buy a year</a>
       </div>
     </div>
     <p class="note" style="margin-top:16px"><b>Our advice:</b> keep the Program as your primary feed. Upload capacity changes during the day, and Van Link always protects the Program first.</p>
@@ -350,7 +354,7 @@ $start = $user ? 'account.php' : 'signup.php';
       <details><summary>Can I send more than one camera?</summary><p>Van Link sends your OBS Program, the finished mix, which is what most stations put on air. Extra individual camera feeds are coming to the Pro plan, and the Program will always stay the main feed.</p></details>
       <details><summary>Can one studio receive several vans?</summary><p>Yes, with Pro: up to <?= (int)$P['pro']['max_vans'] ?> vans per studio, each arriving as its own OBS source. Standard covers one studio and one van.</p></details>
       <details><summary>How does the free trial work?</summary><p>Create an account, download Van Link, and sign in on both computers. For <?= (int)$CFG['trial_days'] ?> days you can broadcast up to <?= (int)$CFG['trial_minutes_per_day'] ?> minutes in every 24 hours, with all Standard features. No card is needed.</p></details>
-      <details><summary>How do I pay, and what happens after?</summary><p>Choose Standard or Pro and pay securely by card through Paystack (prices are in US dollars). As soon as the payment is confirmed you get a <b>registration code</b> by email and on your account page. Enter it in Van Link and your plan is active for one year.</p></details>
+      <details><summary>How do I pay, and what happens after?</summary><p>Choose Standard or Pro, monthly or yearly, and pay securely by card through Paystack (prices are in US dollars). As soon as the payment is confirmed you get a <b>registration code</b> by email and on your account page. Enter it in Van Link and your plan is active for one month or one year, whichever you paid for.</p></details>
       <details><summary>What happens when my plan ends?</summary><p>Van Link stops sending until you renew, whether the computer is online or offline. Renew on the website, enter your new registration code, and you are back on air. Your settings and pairings are kept.</p></details>
       <details><summary>Does it work on Mac?</summary><p>The installers available today are for Windows 10 and 11. Contact us if you need macOS or Linux.</p></details>
     </div>

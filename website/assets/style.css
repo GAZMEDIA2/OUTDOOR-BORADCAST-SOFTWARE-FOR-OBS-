@@ -199,3 +199,5 @@ section{border-top-color:var(--line)}
 .num{color:#04130A}
 .steps .card::before{color:#04130A}
 img[src$="how-it-works.png"]{filter:invert(.9) hue-rotate(180deg) saturate(1.6);background:#fff!important;border-color:#fff!important}
+.price .or-year{margin:-10px 0 0;font-size:15px}
+.term-switch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
